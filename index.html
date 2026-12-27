@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Dust &amp; Glory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23b7472e'/%3E%3Cpath d='M14 42h36l-6-18H20z' fill='%23f5ddb2'/%3E%3Ccircle cx='32' cy='24' r='9' fill='%2338241b'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;font-family:Georgia,'Times New Roman',serif;color:#f7edcf}canvas{display:block;width:100%;height:100%}.grain{position:fixed;inset:0;pointer-events:none;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}.ui{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:36px;top:26px;text-shadow:0 3px 12px #000}.brand small{display:block;font:700 11px Arial,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#d9b676}.brand h1{margin:2px 0;font-size:38px;line-height:.9;letter-spacing:.04em;font-weight:900}.brand h1 i{color:#cf5a32;font-style:normal}.quest{position:absolute;right:32px;top:26px;width:210px;border-left:3px solid #c84d2d;padding:8px 10px 8px 14px;background:linear-gradient(90deg,#17130dbb,transparent);font-size:15px}.quest b{display:block;font:700 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.18em;color:#d9b676;margin-bottom:5px}.hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);padding:9px 16px;border:1px solid #d7b77877;background:#15130fb8;font:700 11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.9}.controls{position:absolute;left:28px;bottom:25px;display:flex;gap:8px}.key{width:38px;height:38px;border:1px solid #d9c49a66;border-radius:50%;display:grid;place-items:center;background:#17130d99;font:700 13px Arial,sans-serif}.crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border:1px solid #fff6;border-radius:50%;box-shadow:0 0 0 1px #0005}.crosshair:after{content:'';position:absolute;left:8px;top:-5px;width:1px;height:26px;background:#fff7}.crosshair:before{content:'';position:absolute;top:8px;left:-5px;height:1px;width:26px;background:#fff7}.start{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:linear-gradient(90deg,#16110bba 0 32%,transparent 70%);transition:.5s}.start.hidden{opacity:0;pointer-events:none}.panel{width:min(420px,84vw);margin-right:min(48vw,620px)}.panel small{font:700 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.38em;color:#dcbd7e}.panel h2{font-size:72px;line-height:.82;margin:18px 0 24px;text-transform:uppercase;text-shadow:0 5px 20px #000}.panel h2 em{display:block;color:#cf5a32;font-style:normal}.panel p{max-width:360px;color:#e2d7b9}.panel button{border:1px solid #e2c487;background:#b7472e;color:#fff5d9;padding:14px 24px;font:800 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.18em;cursor:pointer;box-shadow:0 10px 30px #0008}.speed{position:absolute;right:29px;bottom:28px;font:700 11px Arial,sans-serif;letter-spacing:.12em;color:#d8c18d}@media(max-width:700px){.brand{left:18px;top:17px}.brand h1{font-size:27px}.quest{right:14px;top:66px;width:168px;font-size:12px}.hint{bottom:78px;font-size:9px;white-space:nowrap}.controls{left:14px;bottom:18px}.key{width:34px;height:34px}.speed{right:14px;bottom:22px}.panel{margin:0}.panel h2{font-size:52px}.start{background:linear-gradient(0deg,#16110bda 0 55%,transparent 100%)}}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas><div class="grain"></div>
+<div class="ui"><div class="brand"><small>Territory 1887</small><h1>DUST <i>&amp;</i> GLORY</h1></div><div class="quest"><b>Current pursuit</b>Reach Red Mesa Before Sundown</div><div class="crosshair"></div><div class="hint">W A S D to ride &nbsp;·&nbsp; Shift to gallop</div><div class="controls"><div class="key">W</div><div class="key">A</div><div class="key">S</div><div class="key">D</div></div><div class="speed" id="speed">CRUISING</div></div>
+<div class="start" id="start"><div class="panel"><small>A frontier tale</small><h2>Ride the <em>Redlands</em></h2><p>The law is distant. The canyon road is wide. Ride through the dust and find the old pass before nightfall.</p><button id="ride">Mount your horse</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');let W,H,started=false,seed=12,x=0,y=0,tilt=0,time=0;const keys={};
+function resize(){W=canvas.width=innerWidth*devicePixelRatio;H=canvas.height=innerHeight*devicePixelRatio;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px'}addEventListener('resize',resize);resize();
+function rand(n){let v=Math.sin(n*12.9898+78.233)*43758.5453;return v-Math.floor(v)}
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function draw(){time+=.016;const vw=W/dpr,h=H/dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+// sky
+let g=ctx.createLinearGradient(0,0,0,h*.72);g.addColorStop(0,'#8ba0a1');g.addColorStop(.55,'#c2a977');g.addColorStop(1,'#e0a45e');ctx.fillStyle=g;ctx.fillRect(0,0,vw,h);
+// sun
+g=ctx.createRadialGradient(vw*.18,h*.18,4,vw*.18,h*.18,75);g.addColorStop(0,'#fff1bd');g.addColorStop(.15,'#f1d18b');g.addColorStop(1,'#efca6a00');ctx.fillStyle=g;ctx.fillRect(0,0,vw*.5,h*.55);
+// distant mesas
+ctx.fillStyle='#7d6a55';ctx.beginPath();ctx.moveTo(0,h*.48);for(let i=0;i<18;i++){let px=i*vw/17-x*.08% (vw/17),py=h*(.42+rand(i+4)*.09);ctx.lineTo(px,py);ctx.lineTo(px+vw*.035,py);ctx.lineTo(px+vw*.055,py+(rand(i)*.025*h))}ctx.lineTo(vw,h*.48);ctx.lineTo(vw,h*.65);ctx.lineTo(0,h*.65);ctx.fill();
+ctx.fillStyle='#9e7652';ctx.beginPath();ctx.moveTo(0,h*.56);ctx.lineTo(vw*.18,h*.43);ctx.lineTo(vw*.27,h*.56);ctx.lineTo(vw*.39,h*.38);ctx.lineTo(vw*.55,h*.57);ctx.lineTo(vw*.68,h*.46);ctx.lineTo(vw*.82,h*.58);ctx.lineTo(vw,h*.42);ctx.lineTo(vw,h*.75);ctx.lineTo(0,h*.75);ctx.fill();
+ctx.fillStyle='#c16b3e';ctx.beginPath();ctx.moveTo(0,h*.64);ctx.lineTo(vw*.12,h*.53);ctx.lineTo(vw*.29,h*.66);ctx.lineTo(vw*.42,h*.48);ctx.lineTo(vw*.58,h*.64);ctx.lineTo(vw*.78,h*.52);ctx.lineTo(vw,h*.61);ctx.lineTo(vw,h*.84);ctx.lineTo(0,h*.84);ctx.fill();
+// road
+ctx.fillStyle='#9b704a';ctx.beginPath();ctx.moveTo(vw*.43,h*.59);ctx.lineTo(vw*.57,h*.59);ctx.lineTo(vw*.76,h);ctx.lineTo(vw*.23,h);ctx.fill();
+ctx.fillStyle='#b88a55';ctx.beginPath();ctx.moveTo(vw*.47,h*.59);ctx.lineTo(vw*.53,h*.59);ctx.lineTo(vw*.64,h);ctx.lineTo(vw*.36,h);ctx.fill();
+// roadside elements
+for(let i=-2;i<10;i++){let z=((i*130+y*.9)%1400+1400)%1400;let s=.18+z/1400,sy=h*.56+z/1400*.44,sx=(vw*.5+(i*41-x*.45)% (vw*.95)-vw*.48)*(.45+s*.55)+vw*.5;if(sy>h*.56&&sx>-50&&sx<vw){drawRock(sx,sy,s)}}
+// foreground horse silhouette
+if(vw>600){drawHorse(vw*.5,h*.73,Math.min(vw,h)*.19)}else{drawHorse(vw*.5,h*.77,Math.min(vw,h)*.15)}
+if(started){let gallop=keys.ShiftLeft||keys.ShiftRight;let speed=gallop?.018:.008;if(keys.w||keys.ArrowUp)y-=speed*h;if(keys.s||keys.ArrowDown)y+=speed*h;if(keys.a||keys.ArrowLeft)x-=speed*180;if(keys.d||keys.ArrowRight)x+=speed*180;y=Math.max(0,y)}
+requestAnimationFrame(draw)}
+function drawRock(sx,sy,s){ctx.fillStyle='#665442';ctx.beginPath();ctx.ellipse(sx,sy,14*s,7*s,rand(sx)*.5,0,7);ctx.fill();ctx.fillStyle='#806754';ctx.beginPath();ctx.ellipse(sx-2*s,sy-3*s,9*s,4*s,0,0,7);ctx.fill()}
+function drawHorse(cx,base,sz){ctx.save();ctx.translate(cx,base);ctx.scale(sz/180,sz/180);ctx.translate(-90,-190);ctx.fillStyle='#38241b';// legs
+poly([[58,210],[82,210],[70,330],[42,330]],'#38241b');poly([[112,210],[136,210],[128,330],[105,330]],'#38241b');// torso
+ctx.beginPath();ctx.ellipse(90,180,88,52,-.05,0,7);ctx.fill();// neck
+poly([[130,166],[155,112],[181,128],[161,189]],'#38241b');// head
+ctx.beginPath();ctx.ellipse(177,112,30,18,.45,0,7);ctx.fill();poly([[151,103],[142,62],[153,72],[162,104]],'#38241b');// tail
+ctx.beginPath();ctx.moveTo(13,163);ctx.bezierCurveTo(-25,155,-38,120,-18,112);ctx.bezierCurveTo(-2,126,20,142,25,161);ctx.fill();ctx.restore();drawRider(cx,base,sz)}
+function drawRider(cx,base,sz){ctx.save();ctx.translate(cx,base);ctx.scale(sz/180,sz/180);ctx.translate(-90,-190);ctx.fillStyle='#4a2419';ctx.fillRect(76,70,30,86);ctx.fillStyle='#171718';ctx.beginPath();ctx.arc(91,50,15,0,7);ctx.fill();ctx.fillStyle='#5b3824';ctx.fillRect(55,34,73,9);ctx.restore()}
+let dpr=window.devicePixelRatio||1;
+document.getElementById('ride').onclick=()=>{started=true;document.getElementById('start').classList.add('hidden')};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;keys[e.key]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;keys[e.key]=false});
+requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
