@@ -9,7 +9,7 @@ PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 : "${CAPTURE_URL:?Set CAPTURE_URL to the exact preview URL.}"
 : "${CAPTURE_DIR:?Set CAPTURE_DIR to an evidence directory outside the project.}"
 
-run node --input-type=module - "$PROJECT_DIR" "$CAPTURE_URL" "$CAPTURE_DIR" <<'NODE'
+/usr/bin/time -p node --input-type=module - "$PROJECT_DIR" "$CAPTURE_URL" "$CAPTURE_DIR" <<'NODE'
 import { createRequire } from 'node:module'
 import { mkdirSync, realpathSync } from 'node:fs'
 import { join, resolve, relative, isAbsolute } from 'node:path'
@@ -52,7 +52,7 @@ try {
   }
 
   const page = await timed('create browser page', () => browser.newPage({ viewport: { width: 1280, height: 800 } }).catch(error => {
-    error.captureInfrastructure = true
+    error.captureExitCode = 75
     throw error
   }))
   page.setDefaultTimeout(20000)
